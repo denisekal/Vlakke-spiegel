@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="nl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Vlakke spiegel oefenen</title>
+<meta name="claude:search" content="Oefenapplet natuurkunde voor 3 havo/vwo over de vlakke spiegel. Plaats het spiegelbeeld op ruitjespapier, teken de lichtlijn via het kaatsingspunt naar het oog en zet richtingspijlen. Met voorbeelden van geblokkeerde lichtlijnen.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* layout: kop met tabbladen; groot ruitjesbord links, stappen en hints rechts */
+:root{--bg:#eef2f6;--panel:#ffffff;--fg:#17222e;--muted:#566575;--line:#c6d1dc;--paper:#fbfdff;--grid:#cfe0ee;
+--mirror:#2b3a4a;--behind:#eaf0f6;--ray:#c2410c;--virt:#6d5bd0;--obj:#0f6fb5;--eye:#17222e;--wall:#b8a48e;--block:#8a6d4b;--tree:#2f7d4a;
+--accent:#0f6fb5;--on-accent:#ffffff;--ok-bg:#e2f4e8;--ok:#14663a;--err-bg:#fdeee0;--err:#8a3c07;
+--font:system-ui,'Segoe UI',sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161d;--panel:#19222c;--fg:#e6edf4;--muted:#9aabbd;--line:#334253;--paper:#141c25;--grid:#263545;
+--mirror:#d5dee8;--behind:#1a2430;--ray:#ff9a4d;--virt:#ac9dff;--obj:#62baf5;--eye:#e6edf4;--wall:#6f604f;--block:#c29a6b;--tree:#5fbd7f;
+--accent:#62baf5;--on-accent:#0b1620;--ok-bg:#153524;--ok:#93e0b1;--err-bg:#3b2615;--err:#ffc79a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10161d;--panel:#19222c;--fg:#e6edf4;--muted:#9aabbd;--line:#334253;--paper:#141c25;--grid:#263545;
+--mirror:#d5dee8;--behind:#1a2430;--ray:#ff9a4d;--virt:#ac9dff;--obj:#62baf5;--eye:#e6edf4;--wall:#6f604f;--block:#c29a6b;--tree:#5fbd7f;
+--accent:#62baf5;--on-accent:#0b1620;--ok-bg:#153524;--ok:#93e0b1;--err-bg:#3b2615;--err:#ffc79a;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--font)}
+.wrap{max-width:1240px;margin:0 auto;padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+h1{font-size:22px;margin:0}
+h2{font-size:15px;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button{font:500 14px var(--font);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+button:disabled{opacity:.45;cursor:default}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
+@media (max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{min-width:0;display:flex;flex-direction:column;gap:8px}
+svg.board{display:block;align-self:center;width:100%;max-width:max(460px,calc((100vh - 170px)*776/724));background:var(--panel);border:1px solid var(--line);border-radius:6px;user-select:none}
+#board{cursor:crosshair}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:14px;min-width:0}
+ol{margin:0;padding-left:20px}
+ol li{margin-bottom:4px;color:var(--muted)}
+ol li.now{color:var(--fg);font-weight:700}
+ol li.done{color:var(--ok)}
+ol li.done::after{content:" ✓"}
+.msg{border-radius:6px;padding:10px 12px;margin:0;background:var(--behind)}
+.msg.err{background:var(--err-bg);color:var(--err)}
+.msg.ok{background:var(--ok-bg);color:var(--ok)}
+.small{font-size:13px;color:var(--muted);margin:0}
+#examples{flex-direction:column;align-items:stretch}
+#examples button{text-align:left}
+#task{margin:0;font-size:18px;font-weight:700}
+select{font:500 14px var(--font);color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 10px;width:100%}
+select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+text{font:500 15px var(--font);fill:var(--fg)}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Vlakke spiegel oefenen</h1>
+  <div class="row">
+    <button id="tabPractice" aria-pressed="true">Oefenen</button>
+    <button id="tabExample" aria-pressed="false">Voorbeelden</button>
+  </div>
+</header>
+<main>
+  <div class="stage">
+    <div class="row" id="tools">
+      <button data-tool="image" aria-pressed="true">Spiegelbeeld</button>
+      <button data-tool="dash" aria-pressed="false">Stippellijn ┄</button>
+      <button data-tool="solid" aria-pressed="false">Doorgetrokken lijn ─</button>
+      <button data-tool="arrow" aria-pressed="false">Richtingspijl ➤</button>
+      <button id="undo">Ongedaan maken</button>
+      <button id="reset">Opnieuw</button>
+    </div>
+    <p id="task"></p>
+    <div class="row" id="stepper" hidden>
+      <button id="prev">Vorige stap</button>
+      <button id="next">Volgende stap</button>
+      <span class="small" id="stepNo"></span>
+    </div>
+    <svg class="board" id="board" viewBox="-48 -40 776 724" role="img" aria-label="Bovenaanzicht met spiegel, voorwerp en oog op ruitjespapier"></svg>
+  </div>
+  <aside>
+    <div id="practiceSide" style="display:contents">
+      <div><h2><label for="level">Onderdeel</label></h2><select id="level"></select><button id="new" style="width:100%;margin-top:8px">Nieuwe opgave</button></div>
+      <div>
+        <h2>Zo pak je het aan</h2>
+        <ol id="steps">
+          <li>Plaats het spiegelbeeld V′.</li>
+          <li>Teken van V′ naar het oog: stippellijn tot de spiegel, daarna doorgetrokken.</li>
+          <li>Teken van V naar het kaatsingspunt.</li>
+          <li>Zet richtingspijlen.</li>
+          <li id="stepSee">Geef aan wat elk oog kan zien.</li>
+        </ol>
+      </div>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      <div id="questions"></div>
+      <p class="small" id="how"></p>
+    </div>
+    <div id="exampleSide" hidden style="display:contents">
+      <div><h2>Voorbeelden</h2><div class="row" id="examples"></div></div>
+      <p class="msg" id="exText" aria-live="polite"></p>
+    </div>
+    <p class="small">Je kijkt van bovenaf. V is het voorwerp, V′ het spiegelbeeld. Elk hokje is even groot. De linialen boven en onder het bord tellen de hokjes vanaf de spiegel.</p>
+  </aside>
+</main>
+</div>
+
+<script>
+(()=>{
+const C=40, MX=360, A0=2, TOL_IMG=15, TOL_POINT=12, TOL_EYE=20;
+const svg=document.getElementById('board'), $=id=>document.getElementById(id);
+// Wereld: a = plaats langs de spiegel, d = afstand vóór de spiegel in hokjes (negatief = erachter).
+const P=(a,d)=>({x:MX-d*C,y:(a-A0)*C});
+
+/* ---------- Opgaven per niveau (data). a = hoogte, d = afstand tot de spiegel. ---------- */
+const full=[[2,18]];
+const LEVELS=[{"id":"A","name":"1 voorwerp, 1 oog","list":[{"mirrors":[[2,18]],"objects":[[5,4]],"eyes":[[14,4]]},{"mirrors":[[2,18]],"objects":[[4,3]],"eyes":[[13,6]]},{"mirrors":[[2,18]],"objects":[[15,5]],"eyes":[[5,3]]},{"mirrors":[[2,18]],"objects":[[7,2]],"eyes":[[16,4]]},{"mirrors":[[2,18]],"objects":[[12,6]],"eyes":[[4,2]]},{"mirrors":[[2,18]],"objects":[[6,3]],"eyes":[[15,7]]}]},{"id":"B","name":"Met obstakels","list":[{"mirrors":[[2,18]],"objects":[[17,2]],"eyes":[[9,8]],"blockers":[{"type":"block","at":[11.5,2.0]}]},{"mirrors":[[2,18]],"objects":[[17,7]],"eyes":[[12,2]],"blockers":[{"type":"block","at":[15.5,4.0]}]},{"mirrors":[[2,18]],"objects":[[16,6]],"eyes":[[5,6]],"blockers":[{"type":"block","at":[6.5,4.0]},{"type":"tree","at":[8.5,2.0]}]},{"mirrors":[[2,18]],"objects":[[10,8]],"eyes":[[6,8]],"blockers":[{"type":"block","at":[10.5,2.5]}]},{"mirrors":[[2,18]],"objects":[[11,4]],"eyes":[[4,6]],"blockers":[{"type":"block","at":[9.5,1.5]},{"type":"tree","at":[6.5,2.0]}]},{"mirrors":[[2,18]],"objects":[[16,5]],"eyes":[[11,5]],"blockers":[{"type":"block","at":[13.0,1.5]}]}]},{"id":"C","name":"Meerdere ogen","list":[{"mirrors":[[2,18]],"objects":[[17,4]],"eyes":[[15,8],[3,3]]},{"mirrors":[[2,18]],"objects":[[14,8]],"eyes":[[3,5],[10,8]]},{"mirrors":[[2,18]],"objects":[[9,8]],"eyes":[[17,8],[16,2]]},{"mirrors":[[2,18]],"objects":[[15,2]],"eyes":[[5,6],[12,5],[5,3]]},{"mirrors":[[2,18]],"objects":[[4,5]],"eyes":[[9,5],[15,7],[16,3]]},{"mirrors":[[2,18]],"objects":[[12,7]],"eyes":[[6,7],[16,6],[5,2]]}]},{"id":"D","name":"Meerdere voorwerpen","list":[{"mirrors":[[2,18]],"objects":[[15,6],[16,2]],"eyes":[[10,8]]},{"mirrors":[[2,18]],"objects":[[16,3],[12,3]],"eyes":[[6,2]]},{"mirrors":[[2,18]],"objects":[[3,2],[4,8]],"eyes":[[10,7]]},{"mirrors":[[2,18]],"objects":[[8,3],[9,7],[3,2]],"eyes":[[16,6]]},{"mirrors":[[2,18]],"objects":[[17,3],[8,7],[11,3]],"eyes":[[6,3]]},{"mirrors":[[2,18]],"objects":[[16,7],[11,8],[8,8]],"eyes":[[4,7]]}]},{"id":"E","name":"Meerdere spiegels","list":[{"mirrors":[[3,8],[11,17]],"objects":[[6,7]],"eyes":[[3,2]]},{"mirrors":[[3,8],[11,17]],"objects":[[15,8]],"eyes":[[5,6]]},{"mirrors":[[2,6],[8,12],[14,18]],"objects":[[3,4]],"eyes":[[11,5]]},{"mirrors":[[2,6],[8,12],[14,18]],"objects":[[16,8]],"eyes":[[7,5]]},{"mirrors":[[2,5],[6,9],[11,14],[15,18]],"objects":[[13,8]],"eyes":[[5,2]]},{"mirrors":[[2,5],[6,9],[11,14],[15,18]],"objects":[[8,4]],"eyes":[[14,6]]}]},{"id":"F","name":"Alles door elkaar","list":[{"mirrors":[[3,8],[11,17]],"objects":[[17,7],[6,6]],"eyes":[[13,5]],"blockers":[{"type":"block","at":[9.0,1.5]}]},{"mirrors":[[2,6],[8,12],[14,18]],"objects":[[14,8]],"eyes":[[3,4],[17,2]],"blockers":[{"type":"block","at":[5.5,1.5]}]},{"mirrors":[[2,5],[6,9],[11,14],[15,18]],"objects":[[17,7],[5,3]],"eyes":[[11,5],[3,7]],"blockers":[{"type":"block","at":[9.5,3.0]},{"type":"tree","at":[14.0,1.5]}]},{"mirrors":[[2,6],[8,12],[14,18]],"objects":[[4,3],[14,8]],"eyes":[[16,4]],"blockers":[{"type":"block","at":[13.5,2.5]}]},{"mirrors":[[3,8],[11,17]],"objects":[[14,6]],"eyes":[[17,2],[7,2]],"blockers":[{"type":"block","at":[10.5,2.0]}]},{"mirrors":[[3,8],[11,17]],"objects":[[10,5],[17,6]],"eyes":[[13,2],[5,3]],"blockers":[{"type":"block","at":[15.0,4.5]}]}]}];
+const EXERCISES=LEVELS.flatMap(l=>l.list.map((sc,n)=>({...sc,level:l.id,n})));
+const EXAMPLES=[
+ {name:'De juiste constructie',mirrors:full,objects:[[5,5]],eyes:[[15,3]],
+  text:'Het licht gaat van V naar het kaatsingspunt en kaatst daar naar het oog. Voor het oog lijkt het licht uit V′ te komen. Achter de spiegel loopt geen licht, daarom is die lijn gestippeld.'},
+ {name:'Blokje vóór de spiegel',mirrors:full,objects:[[5,4]],eyes:[[15,4]],blockers:[{type:'block',at:[7.5,2]}],
+  text:'Het blokje houdt het licht van V tegen voordat het de spiegel bereikt. Dit kan niet: het oog ziet V niet in de spiegel.'},
+ {name:'Boompje vóór het oog',mirrors:full,objects:[[4,4]],eyes:[[16,5]],blockers:[{type:'tree',at:[13,3]}],need:true,
+  text:'Het licht kaatst wel, maar het boompje houdt het tegen op weg naar het oog. Het oog ziet V niet in de spiegel.'},
+ {name:'Twee ogen',mirrors:full,objects:[[9,5]],eyes:[[3,3],[16,4]],
+  text:'Er is één spiegelbeeld, op dezelfde plek voor beide ogen. Elk oog heeft zijn eigen kaatsingspunt.'},
+ {name:'Muur tussen twee spiegels',mirrors:[[2,8],[12,18]],objects:[[5,4]],eyes:[[15,4]],
+  text:'De lichtlijn zou op de muur moeten kaatsen. Daar is geen spiegel, dus het oog ziet V niet in de spiegel.'}
+];
+
+/* ---------- Natuurkunde ---------- */
+function solve(scene,o,e){
+  const [ox,od]=scene.objects[o],[ex,ed]=scene.eyes[e];
+  const bx=ox+(ex-ox)*od/(od+ed);
+  const V=P(ox,od),I=P(ox,-od),E=P(ex,ed),B=P(bx,0);
+  const onMirror=scene.mirrors.some(([a,b])=>bx>=a&&bx<=b);
+  // eerste blokkade langs de echte lichtweg V -> B -> E
+  let stop=null;
+  [[V,B,0],[B,E,1]].forEach(([a,b,leg])=>{
+    if(stop) return;
+    (scene.blockers||[]).forEach(k=>{
+      const c=P(...k.at),q=closest(c,a,b);
+      if(!stop && dist(c,q.p)<18){
+        const back=Math.max(0,q.t-18/dist(a,b));
+        stop={leg,p:{x:a.x+(b.x-a.x)*back,y:a.y+(b.y-a.y)*back}};
+      }
+    });
+  });
+  if(!onMirror && !stop) stop={leg:0,p:B};
+  return {o,e,V,I,E,B,stop};
+}
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function closest(p,a,b){
+  const dx=b.x-a.x,dy=b.y-a.y;
+  const t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1)));
+  return {t,p:{x:a.x+t*dx,y:a.y+t*dy}};
+}
+
+/* ---------- Tekenen ---------- */
+const line=(a,b,color,extra='')=>`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="var(--${color})" stroke-width="2.6" stroke-linecap="round" ${extra}/>`;
+const rayLine=(a,b,type)=>line(a,b,type==='dash'?'virt':'ray',type==='dash'?'stroke-dasharray="8 7"':'');
+function arrow(a,b,t=.5,dir=1){
+  const g=Math.atan2((b.y-a.y)*dir,(b.x-a.x)*dir)*180/Math.PI;
+  return `<path d="M9 0L-8 -8L-4 0L-8 8Z" fill="var(--ray)" transform="translate(${a.x+(b.x-a.x)*t} ${a.y+(b.y-a.y)*t}) rotate(${g})"/>`;
+}
+const label=(p,t,dx,dy)=>`<text x="${p.x+dx}" y="${p.y+dy}" paint-order="stroke" style="stroke:var(--paper);stroke-width:4px">${t}</text>`;
+const sub=(scene,i)=>scene.objects.length>1?i+1:'';
+function background(scene){
+  let s=`<rect width="720" height="640" fill="var(--paper)"/><rect x="${MX}" width="${720-MX}" height="640" fill="var(--behind)"/>`;
+  for(let x=0;x<=720;x+=C) s+=`<path d="M${x} 0V640" stroke="var(--grid)"/>`;
+  for(let y=0;y<=640;y+=C) s+=`<path d="M0 ${y}H720" stroke="var(--grid)"/>`;
+  if(scene.mirrors.length>1) s+=`<rect x="${MX-5}" width="10" height="640" fill="var(--wall)"/>`;
+  scene.mirrors.forEach(([a,b])=>{
+    const y1=(a-A0)*C,y2=(b-A0)*C;
+    for(let y=y1+10;y<=y2;y+=14) s+=`<path d="M${MX+2} ${y}l10 -8" stroke="var(--mirror)" stroke-width="1.5"/>`;
+    s+=`<path d="M${MX} ${y1}V${y2}" stroke="var(--mirror)" stroke-width="4"/>`;
+  });
+  // linialen: onder = afstand tot de spiegel, links = hoogte
+  s+='<path d="M0 648H720M0 -8H720M-8 0V640" stroke="var(--fg)" stroke-width="1.5" fill="none"/>';
+  for(let i=-9;i<=9;i++) s+=`<path d="M${MX+i*C} 648v7" stroke="var(--fg)" stroke-width="1.5"/><text x="${MX+i*C}" y="672" text-anchor="middle">${Math.abs(i)}</text><path d="M${MX+i*C} -8v-7" stroke="var(--fg)" stroke-width="1.5"/><text x="${MX+i*C}" y="-21" text-anchor="middle">${Math.abs(i)}</text>`;
+  for(let i=0;i<=16;i++) s+=`<path d="M-8 ${i*C}h-6" stroke="var(--fg)" stroke-width="1.5"/>`+(i?`<text x="-18" y="${i*C+5}" text-anchor="end">${i}</text>`:'');
+  s+=label({x:8,y:22},'vóór de spiegel',0,0)+label({x:712,y:22},'<tspan>achter de spiegel</tspan>',-140,0);
+  const up=(y,t)=>`<text transform="translate(${MX+16} ${y}) rotate(90)" text-anchor="middle">${t}</text>`;
+  scene.mirrors.forEach(([a,b])=>s+=up(((a+b)/2-A0)*C,'spiegel'));
+  if(scene.mirrors.length>1) s+=up(((scene.mirrors[0][1]+scene.mirrors[1][0])/2-A0)*C,'muur');
+  return s;
+}
+function things(scene){
+  let s='';
+  (scene.blockers||[]).forEach(k=>{
+    const c=P(...k.at);
+    s+= k.type==='tree'
+      ? `<g transform="translate(${c.x} ${c.y})"><circle r="19" fill="var(--tree)"/><circle r="5" fill="var(--block)"/></g>`+label(c,'boompje',22,5)
+      : `<rect x="${c.x-18}" y="${c.y-18}" width="36" height="36" rx="3" fill="var(--block)"/>`+label(c,'blokje',24,5);
+  });
+  scene.objects.forEach((o,i)=>{const p=P(...o);s+=`<circle cx="${p.x}" cy="${p.y}" r="8" fill="var(--obj)"/>`+label(p,'V'+sub(scene,i),-28,6)});
+  scene.eyes.forEach((e,i)=>{
+    const p=P(...e);
+    s+=`<g transform="translate(${p.x} ${p.y})" fill="none" stroke="var(--eye)" stroke-width="2.4" stroke-linecap="round">
+      <g transform="rotate(90)"><circle r="15" fill="var(--paper)"/>
+      <path d="M-8 -12.5Q0 -24 8 -12.5"/>
+      <ellipse cx="0" cy="-11" rx="6" ry="3.5" fill="var(--eye)" stroke="none"/></g></g>
+      <circle cx="${p.x}" cy="${p.y}" r="3.5" fill="var(--eye)"/>`+label(p,'oog'+(scene.eyes.length>1?' '+(i+1):''),-14,34);
+  });
+  return s;
+}
+const imageDot=(scene,o,p)=>`<circle cx="${p.x}" cy="${p.y}" r="8" fill="var(--paper)" stroke="var(--virt)" stroke-width="2.6" stroke-dasharray="4 3"/>`+label(p,'V'+sub(scene,o)+'′',14,6);
+const bouncePoint=p=>`<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="var(--ray)"/>`;
+
+function blockedPath(h){
+  const {stop:k,V,B,E,I}=h,q=k.p;
+  let s=rayLine(I,B,'dash')+line(B,E,'muted','stroke-dasharray="2 8"');
+  if(k.leg===0) s+=line(V,B,'muted','stroke-dasharray="2 8"')+rayLine(V,q,'solid');
+  else s+=rayLine(V,B,'solid')+rayLine(B,q,'solid');
+  return s+`<path d="M${q.x-8} ${q.y-8}l16 16m0 -16l-16 16" stroke="var(--err)" stroke-width="4" stroke-linecap="round"/>`;
+}
+
+/* ---------- Oefenen ---------- */
+const HINT1='Teken eerst de spiegelbeelden.';
+const HINT2='Teken daarna de lichtlijnen van het spiegelbeeld richting het oog. Achter de spiegel gebruiken we een stippellijn, voor de spiegel een echte lijn.';
+const HINT3='Trek een lijn vanaf het voorwerp tot waar de lichtlijn van het spiegelbeeld de spiegel raakt.';
+const HINT4='Voeg richtingspijlen toe.';
+const HINT_IMG='Het spiegelbeeld staat op exact dezelfde plek achter de spiegel als het voorwerp voor de spiegel. Tel de hokjes recht naar de spiegel toe.';
+const HOW={image:'Klik achter de spiegel op de plek van het spiegelbeeld.',dash:'Klik op een beginpunt en daarna op een eindpunt. Esc stopt de lijn.',
+  solid:'Klik op een beginpunt en daarna op een eindpunt. Esc stopt de lijn.',arrow:'Klik op een doorgetrokken lijn, op de plek waar de pijl moet komen. Klik nog een keer om de pijl om te draaien.'};
+const NEXT_MS=4000;
+let nextTimer=null;
+const stopNext=()=>{clearTimeout(nextTimer);nextTimer=null};
+let ex=0,scene,paths,st,history=[],tool='image',start=null,mouse=null,miss=null,message;
+
+function load(i){
+  stopNext();
+  ex=i;scene=EXERCISES[i];
+  paths=scene.objects.flatMap((_,o)=>scene.eyes.map((_,e)=>solve(scene,o,e)));
+  st={img:scene.objects.map(()=>false),ans:paths.map(()=>null),p:paths.map(()=>({dash:false,out:false,in:false,aIn:null,aOut:null}))};
+  history=[];miss=null;setTool('image');say(scene.objects.length>1?'Plaats eerst de spiegelbeelden.':'Plaats eerst het spiegelbeeld van V.');draw();
+}
+const asks=()=>scene.level!=='A';
+// lijnen en pijlen zijn alleen nodig zolang niet (juist) is aangegeven dat het oog niets ziet
+const needed=()=>st.p.filter((_,i)=>st.ans[i]!==false);
+const phase=()=>!st.img.every(Boolean)?0 : !needed().every(s=>s.dash&&s.out)?1 : !needed().every(s=>s.in)?2 : !needed().every(s=>s.aIn?.dir===1&&s.aOut?.dir===1)?3:4;
+const complete=()=>phase()===4&&(!asks()||st.ans.every(a=>a!==null));
+const HINT_ASK='Geef nu bij elke vraag aan of het oog het voorwerp kan zien.';
+const HINT_BLOCK='Wordt het licht tussen voorwerp, spiegel en oog tegengehouden, dan ziet het oog dit voorwerp niet in de spiegel.';
+const HINT_WALL='Het licht kaatst alleen op een spiegel. Kijk waar het kaatsingspunt ligt.';
+const hintNow=()=>[HINT1,HINT2,HINT3,HINT4,HINT_ASK][phase()];
+const DONE='Klaar! Alles klopt. Voor het oog lijkt het licht uit het spiegelbeeld te komen.';
+function say(t,kind=''){message={t,kind}}
+const wrong=t=>say(t,'err');
+function commit(change){history.push(JSON.stringify(st));change()}
+function setTool(t){tool=t;start=null;document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t))}
+
+// klik -> betekenisvol punt, met tolerantie in schermpixels
+function snap(p,scale){
+  const near=(q,px)=>dist(p,q)<=px/scale;
+  for(const [i,h] of paths.entries()){
+    if(near(h.E,TOL_EYE)) return {kind:'E',p:h.E,e:h.e};
+    if(near(h.V,TOL_IMG)) return {kind:'V',p:h.V,o:h.o};
+    if(st.img[h.o]&&near(h.I,TOL_IMG)) return {kind:'I',p:h.I,o:h.o};
+  }
+  for(const [i,h] of paths.entries()) if(near(h.B,TOL_POINT)) return {kind:'B',p:h.B,i};
+  if(Math.abs(p.x-MX)<=TOL_POINT/scale) return {kind:'M',p:{x:MX,y:p.y}};
+  return {kind:'free',p};
+}
+
+function placeImage(p,scale){
+  if(st.img.every(Boolean)) return wrong('Het spiegelbeeld staat er al. '+hintNow());
+  const o=scene.objects.findIndex((obj,i)=>!st.img[i]&&dist(p,P(obj[0],-obj[1]))<=TOL_IMG/scale);
+  if(o<0){miss=p;return wrong(HINT_IMG)}
+  commit(()=>st.img[o]=true);miss=null;
+  if(phase()>0){setTool('dash');say('Goed, het spiegelbeeld staat op de juiste plek. '+HINT2,'ok')}
+  else say('Goed. Plaats ook de andere spiegelbeelden.','ok')
+}
+
+function addLine(a,b,type){
+  if(!st.img.every(Boolean)) return wrong(HINT1);
+  const ends=[a,b],get=k=>ends.find(q=>q.kind===k);
+  const B=get('B'),V=get('V'),I=get('I'),E=get('E');
+  let part=null,i=-1;
+  if(B){
+    i=B.i;const h=paths[i];
+    if(I&&I.o===h.o) part='dash'; else if(E&&E.e===h.e) part='out'; else if(V&&V.o===h.o) part='in';
+  }
+  if(!part){
+    if(I&&E) return wrong('Teken deze lijn in twee stukken: een stippellijn tot de spiegel en een doorgetrokken lijn van de spiegel tot het oog.');
+    if(V&&E) return wrong('Het licht komt hier via de spiegel in het oog. '+hintNow());
+    return wrong(phase()<2?HINT2:HINT3);
+  }
+  const need=part==='dash'?'dash':'solid';
+  if(type!==need) return wrong(need==='dash'?'Achter de spiegel loopt geen licht. Gebruik daar een stippellijn.':'Voor de spiegel loopt echt licht. Gebruik daar een doorgetrokken lijn.');
+  if(part==='in'&&!(st.p[i].dash&&st.p[i].out)) return wrong(HINT2);
+  if(st.p[i][part]) return say('Die lijn staat er al. '+hintNow());
+  commit(()=>st.p[i][part]=true);
+  const d=st.p[i];
+  if(!(d.dash&&d.out)) say(part==='dash'?'Goed. Teken nu het deel van de spiegel tot het oog, met een doorgetrokken lijn.':'Goed. Teken nu het deel achter de spiegel, met een stippellijn.','ok');
+  else if(phase()===1) say('Goed. Doe hetzelfde voor de volgende lichtlijn.','ok');
+  else if(phase()===2){setTool('solid');say('Goed. '+HINT3,'ok')}
+  else if(phase()===3){setTool('arrow');say(HINT4,'ok')}
+  else say(complete()?DONE:HINT_ASK,'ok');
+}
+
+function answer(i,sees){
+  if(!st.img.every(Boolean)){wrong(HINT1);return draw()}
+  const stop=paths[i].stop;
+  if(sees===!!stop){
+    wrong(sees ? (scene.mirrors.some(([a,b])=>{const y=paths[i].B.y/C+A0;return y>=a&&y<=b})?HINT_BLOCK:HINT_WALL)
+               : 'Kijk nog eens. Niets houdt dit licht tegen en het kaatsingspunt ligt op een spiegel.');
+    return draw();
+  }
+  commit(()=>st.ans[i]=sees);start=null;
+  say(complete()?DONE:'Goed. '+hintNow(),'ok');draw();
+}
+
+function segments(){
+  return paths.flatMap((h,i)=>[
+    st.p[i].dash&&{i,part:'dash',a:h.I,b:h.B},
+    st.p[i].out&&{i,part:'out',a:h.B,b:h.E,flag:'aOut'},
+    st.p[i].in&&{i,part:'in',a:h.V,b:h.B,flag:'aIn'}].filter(Boolean));
+}
+function arrowClick(p,scale){
+  let best=null,d=16/scale;
+  segments().forEach(s=>{const q=closest(p,s.a,s.b),e=dist(p,q.p);if(e<=d){best={...s,t:q.t};d=e}});
+  if(!best) return phase()<3?wrong(hintNow()):say(HOW.arrow);
+  if(best.part==='dash') return wrong('Achter de spiegel loopt geen licht. Zet alleen pijlen op de doorgetrokken lijnen.');
+  const d0=st.p[best.i];
+  if(!(d0.dash&&d0.out&&d0.in)) return wrong(hintNow());
+  if(paths[best.i].stop&&(asks())) return wrong(st.ans[best.i]===false?'Dit licht bereikt het oog niet. Hier is geen pijl nodig.':'Kijk eerst of dit licht het oog wel bereikt. '+HINT_BLOCK);
+  const old=d0[best.flag];
+  // dir 1 = van a naar b (de echte lichtrichting); een nieuwe pijl wijst eerst naar rechts
+  const next=old?{t:old.t,dir:-old.dir}:{t:Math.max(.15,Math.min(.85,best.t)),dir:best.b.x>best.a.x?1:-1};
+  commit(()=>st.p[best.i][best.flag]=next);
+  if(phase()===4) return say(complete()?DONE:HINT_ASK,'ok');
+  if(st.p.some(s=>s.aIn?.dir===-1||s.aOut?.dir===-1)) return wrong('Kijk nog eens naar de richting. Het licht gaat van het voorwerp via de spiegel naar het oog. Klik nog een keer op de lijn om de pijl om te draaien.');
+  say('Goed. Zet op elke doorgetrokken lichtlijn een pijl.','ok');
+}
+
+function pointer(ev){
+  const m=svg.getScreenCTM(),p=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(m.inverse());
+  return {p:{x:p.x,y:p.y},scale:m.a};
+}
+function click(ev){
+  if(view!=='practice') return;
+  const {p,scale}=pointer(ev);
+  if(complete()&&tool!=='arrow') return;
+  if(tool==='image') placeImage(p,scale);
+  else if(tool==='arrow') arrowClick(p,scale);
+  else if(!st.img.every(Boolean)) wrong(HINT1);
+  else{
+    const q=snap(p,scale);
+    if(!start) start=q;
+    else if(dist(start.p,q.p)<4) start=null;
+    else{const a=start;start=null;addLine(a,q,tool)}
+  }
+  draw();
+}
+
+function drawPractice(){
+  let s=background(scene)+things(scene);
+  paths.forEach((h,i)=>{
+    const d=st.p[i];
+    if(st.ans[i]===false){s+=blockedPath(h)+bouncePoint(h.B);return}
+    if(d.dash) s+=rayLine(h.I,h.B,'dash');
+    if(d.out) s+=rayLine(h.B,h.E,'solid');
+    if(d.in) s+=rayLine(h.V,h.B,'solid');
+    if(d.aOut) s+=arrow(h.B,h.E,d.aOut.t,d.aOut.dir);
+    if(d.aIn) s+=arrow(h.V,h.B,d.aIn.t,d.aIn.dir);
+    if(d.dash||d.out) s+=bouncePoint(h.B);
+  });
+  scene.objects.forEach((o,i)=>{if(st.img[i]) s+=imageDot(scene,i,P(o[0],-o[1]))});
+  if(miss) s+=`<path d="M${miss.x-7} ${miss.y-7}l14 14m0 -14l-14 14" stroke="var(--err)" stroke-width="3"/>`;
+  if(start&&mouse){
+    const q=snap(mouse.p,mouse.scale);
+    // liniaalhulp: vanaf V′ of het oog loopt de lijn licht door voorbij de spiegel
+    const end=(q.kind==='M'||q.kind==='B')?{x:MX,y:mouse.p.y}:mouse.p;
+    s+=rayLine(start.p,end,tool);
+    if((start.kind==='I'||start.kind==='E')&&(q.kind==='M'||q.kind==='B')){
+      const far={x:start.p.x+(end.x-start.p.x)*4,y:start.p.y+(end.y-start.p.y)*4};
+      s+=line(end,far,'muted','stroke-dasharray="2 8" style="stroke-width:1.5px"');
+    }
+    s+=`<circle cx="${start.p.x}" cy="${start.p.y}" r="13" fill="none" stroke="var(--accent)" stroke-width="2"/>`;
+  }
+  svg.innerHTML=s;
+  $('msg').textContent=message.t;$('msg').className='msg '+message.kind;
+  $('how').textContent=HOW[tool];
+  [...$('steps').children].forEach((li,i)=>li.className=i<4?(i<phase()?'done':i===phase()?'now':''):(complete()?'done':phase()===4?'now':''));
+  $('stepSee').hidden=!asks();
+  const many=scene.eyes.length>1?'de ogen':'het oog';
+  $('task').textContent=`Construeer de lichtlijnen naar ${many}.`+(asks()?' Geef ook aan wat '+many+' kan zien.':'');
+  const q=$('questions');q.innerHTML='';
+  if(asks()) paths.forEach((h,i)=>{
+    const row=document.createElement('div');row.className='row';row.style.marginBottom='6px';
+    const t=document.createElement('span');t.style.flex='1 1 150px';
+    t.textContent=`Kan ${scene.eyes.length>1?'oog '+(h.e+1):'het oog'} V${sub(scene,h.o)} zien in de spiegel?`;
+    row.append(t);
+    [['Ja',true],['Nee',false]].forEach(([name,val])=>{
+      const b=document.createElement('button');b.textContent=name;b.id=`q${i}${val?'j':'n'}`;
+      b.setAttribute('aria-pressed',st.ans[i]===val);b.disabled=st.ans[i]!==null;b.onclick=()=>answer(i,val);row.append(b);
+    });
+    q.append(row);
+  });
+  $('level').value=scene.level;
+  $('undo').disabled=!history.length;
+  // goed gemaakt: na een korte pauze (om het resultaat te zien) vanzelf naar de volgende opgave
+  if(!complete()) stopNext();
+  else if(ex===EXERCISES.length-1) $('msg').textContent='Klaar! Je hebt de laatste opgave goed gemaakt.';
+  else{
+    $('msg').append(' De volgende opgave komt eraan…');
+    nextTimer??=setTimeout(()=>{nextTimer=null;load(ex+1)},NEXT_MS);
+  }
+}
+
+/* ---------- Voorbeelden ---------- */
+let exi=0,step=0,view='practice';
+function drawExample(){
+  const sc=EXAMPLES[exi],hs=sc.objects.flatMap((_,o)=>sc.eyes.map((_,e)=>solve(sc,o,e)));
+  let s=background(sc),rays='',dots='';
+  hs.forEach(h=>{
+    const blocked=step===4?h.stop:null;
+    if(step>=2){
+      rays+=rayLine(h.I,h.B,'dash')+line(h.B,h.E,blocked?'muted':'ray',blocked?'stroke-dasharray="2 8"':'');
+      dots+=bouncePoint(h.B);
+    }
+    if(step>=3){
+      if(!blocked) rays+=rayLine(h.V,h.B,'solid');
+      else if(blocked.leg===0){
+        // licht stopt bij de blokkade (of kaatst niet op de muur)
+        rays+=line(h.V,h.B,'muted','stroke-dasharray="2 8"')+rayLine(h.V,blocked.p,'solid');
+      } else rays+=rayLine(h.V,h.B,'solid')+rayLine(h.B,blocked.p,'solid');
+    }
+    if(step>=4){
+      if(!blocked) dots+=arrow(h.V,h.B)+arrow(h.B,h.E);
+      else{
+        if(blocked.leg===0) dots+=arrow(h.V,blocked.p); else dots+=arrow(h.V,h.B);
+        const q=blocked.p;
+        dots+=`<path d="M${q.x-8} ${q.y-8}l16 16m0 -16l-16 16" stroke="var(--err)" stroke-width="4" stroke-linecap="round"/>`;
+      }
+    }
+  });
+  s+=things(sc)+rays+dots;
+  if(step>=1) sc.objects.forEach((o,i)=>s+=imageDot(sc,i,P(o[0],-o[1])));
+  svg.innerHTML=s;
+  const names=['De opgave','Spiegelbeeld plaatsen','Lijn van V′ naar het oog','Lijn vanaf V','Richtingspijlen'];
+  $('stepNo').textContent=`Stap ${step} van 4: ${names[step]}`;
+  $('prev').disabled=step===0;$('next').disabled=step===4;
+  const STEPS=['Bekijk de situatie. Klik op Volgende stap.',
+    'Stap 1: het spiegelbeeld staat even ver achter de spiegel als het voorwerp ervoor.',
+    'Stap 2: teken van V′ richting het oog. Achter de spiegel een stippellijn, voor de spiegel een doorgetrokken lijn.',
+    'Stap 3: trek een lijn van V naar het kaatsingspunt.'];
+  $('exText').textContent=step<4?STEPS[step]:sc.text;
+  $('exText').className='msg'+(step===4?(hs.every(h=>h.stop)?' err':''):'');
+  if(step===4&&sc.blockers&&hs.every(h=>h.stop)){
+    const p=document.createElement('p');p.style.margin='8px 0 0';
+    p.textContent='Wordt het licht tussen voorwerp, spiegel en oog tegengehouden, dan ziet het oog dit voorwerp niet in de spiegel.';
+    $('exText').append(p);
+  }
+  [...$('examples').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===exi));
+}
+
+function draw(){view==='practice'?drawPractice():drawExample()}
+function show(v){
+  stopNext();
+  view=v;start=null;
+  const p=v==='practice';
+  $('tools').hidden=!p;$('task').hidden=!p;$('stepper').hidden=p;
+  $('practiceSide').style.display=p?'contents':'none';
+  $('exampleSide').hidden=p;$('exampleSide').style.display=p?'none':'contents';
+  $('tabPractice').setAttribute('aria-pressed',p);$('tabExample').setAttribute('aria-pressed',!p);
+  svg.style.cursor=p?'crosshair':'default';
+  draw();
+}
+LEVELS.forEach(l=>$('level').add(new Option(`${l.id}. ${l.name}`,l.id)));
+$('level').onchange=()=>load(EXERCISES.findIndex(e=>e.level===$('level').value));
+EXAMPLES.forEach((e,i)=>{const b=document.createElement('button');b.textContent=e.name;b.onclick=()=>{exi=i;step=0;draw()};$('examples').append(b)});
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{setTool(b.dataset.tool);draw()});
+$('undo').onclick=()=>{if(!history.length)return;st=JSON.parse(history.pop());start=miss=null;say('Laatste stap ongedaan gemaakt. '+hintNow());draw()};
+$('reset').onclick=()=>load(ex);
+// andere opgave binnen hetzelfde onderdeel; na de laatste weer de eerste
+$('new').onclick=()=>load(ex-EXERCISES[ex].n+(EXERCISES[ex].n+1)%6);
+$('tabPractice').onclick=()=>show('practice');$('tabExample').onclick=()=>show('example');
+$('prev').onclick=()=>{step--;draw()};$('next').onclick=()=>{step++;draw()};
+svg.addEventListener('click',click);
+svg.addEventListener('mousemove',ev=>{if(start){mouse=pointer(ev);draw()}});
+addEventListener('keydown',ev=>{if(ev.key==='Escape'){start=null;draw()}});
+load(0);
+})();
+</script>
